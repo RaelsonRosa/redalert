@@ -6,5 +6,5 @@ metadata:
 data:
   alertmanager.yml: |
 {{ (.Files.Get "configs/alertmanager.yml")  | indent 4 }}
-telegram.tmpl: |
+  telegram.tmpl: |
 {{ .Files.Get "configs/telegram.tmpl" | indent 4 }}

@@ -1,28 +1,28 @@
 {{ define "alert_list" }}{{ range . }}
----
-🪪 <b>{{ .Labels.alertname }}</b>
-{{- if eq .Labels.severity "critical" }}
-🚨 CRITICAL 🚨 {{ end }}
-{{- if eq .Labels.severity "warning" }}
-⚠️ WARNING ⚠️{{ end }}
-{{- if .Annotations.summary }}
-📝 {{ .Annotations.summary }}{{ end }}
-{{- if .Annotations.description }}
-📖 {{ .Annotations.description }}{{ end }}
+────────────────────
+{{ if eq .Status "firing" }}🔥{{ else }}✅{{ end }} <b>{{ .Labels.alertname }}</b>
+{{- if eq .Labels.severity "critical" }} 🚨 <i>CRITICAL</i>{{ end }}
+{{- if eq .Labels.severity "warning" }} ⚠️ <i>WARNING</i>{{ end }}
 
-🏷 Labels:
-{{ range .Labels.SortedPairs }}  <i>{{ .Name }}</i>: <code>{{ .Value }}</code>
-{{ end }}{{ end }}
-🛠 <a href="https://grafana.prod.global:3000">Grafana</a> 💊 <a href="https://alertmanager.prod.global:9093">Alertmanager</a> 💊 <a href="https://">Any other link</a> 🛠
+{{ if .Annotations.summary }}<b>Resumo:</b> {{ .Annotations.summary }}{{ end }}
+{{ if .Annotations.description }}<b>Detalhes:</b> {{ .Annotations.description }}{{ end }}
+
+<b>🏷 Labels:</b>
+{{ range .Labels.SortedPairs }}{{ if ne .Name "alertname" }}  • <code>{{ .Name }}</code>: {{ .Value }}{{ end }}
+{{ end }}
+{{ end }}
 {{ end }}
 
 {{ define "telegram.message" }}
 {{ if gt (len .Alerts.Firing) 0 }}
-🔥 Alerts Firing 🔥
+<b>［ 🔥 ALERTAS ATIVOS: {{ .Alerts.Firing | len }} ］</b>
 {{ template "alert_list" .Alerts.Firing }}
 {{ end }}
+
 {{ if gt (len .Alerts.Resolved) 0 }}
-✅ Alerts Resolved ✅
+<b>［ ✅ ALERTAS RESOLVIDOS: {{ .Alerts.Resolved | len }} ］</b>
 {{ template "alert_list" .Alerts.Resolved }}
 {{ end }}
+<b>🔗 Links Úteis:</b>
+<a href="https://grafana.prod.global:3000">Grafana</a> | <a href="https://alertmanager.prod.global:9093">Alertmanager</a>
 {{ end }}

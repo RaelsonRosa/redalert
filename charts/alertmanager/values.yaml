@@ -2,3 +2,7 @@ namespace: alertmanager
 
 service:
   port: 9093
+
+receivers:
+  telegram_configs:
+    bot_token: "8511322029:AAG_YP6yAGiv2S-8rfQ9AbPd4mb8ecI5Feg"
