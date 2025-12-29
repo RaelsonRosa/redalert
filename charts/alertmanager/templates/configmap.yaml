@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanager-config
+  namespace: {{ .Values.namespace }}
+data:
+  alertmanager.yml: |
+{{ (.Files.Get "configs/alertmanager.yml")  | indent 4 }}
+telegram.tmpl: |
+{{ .Files.Get "configs/telegram.tmpl" | indent 4 }}

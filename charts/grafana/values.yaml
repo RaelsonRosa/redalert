@@ -1,0 +1,56 @@
+namespace: grafana
+
+replicaCount: 1
+
+dashboardsEnabled: true
+
+configmap:
+  name: grafana-config
+  dashboards: grafana-dashboards
+  datasource: grafana-datasource
+  providers: grafana-dashboard-provider
+
+image:
+  repository: grafana/grafana
+  tag: "10.0.4"
+  pullPolicy: IfNotPresent
+
+grafana:
+  admin:
+    user: admin
+    password: admin123 # ALTERAR EM PRODUÇÃO
+
+  secrets:
+    adminSecretName: grafana-admin
+
+  domain: "grafana.local"
+  rootUrl: "http://grafana.local"
+
+  service:
+    type: ClusterIP
+    nodePort: 30030
+    port: 3000
+
+  persistence:
+    enabled: false
+    size: 2Gi
+
+  datasources:
+    apiVersion: 2
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: "http://prometheus.prometheus.svc.cluster.local:9090"
+        isDefault: true
+
+  dashboards:
+    oracle:
+      oracle-overview: {}
+      oracle-performance: {}
+      oracle-sessions: {}
+      oracle-tablespace: {}
+
+  sidecar:
+    dashboards:
+      enabled: true

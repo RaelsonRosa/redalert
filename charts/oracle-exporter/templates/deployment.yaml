@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "oracle-exporter.fullname" . }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ include "oracle-exporter.name" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "oracle-exporter.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "oracle-exporter.name" . }}
+    spec:
+      containers:
+        - name: oracle-exporter
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - "--config.file=/etc/exporter/exporter-config.yaml"
+          envFrom:
+          - secretRef:
+              name: {{ include "oracle-exporter.fullname" . }}-credentials
+          ports:
+            - containerPort: {{ .Values.service.port }}
+          volumeMounts:
+            - name: exporter-config
+              mountPath: /etc/exporter
+              readOnly: true
+            - name: queries
+              mountPath: /etc/oracle-exporter/queries
+            - name: alertlog
+              mountPath: /log
+      volumes:
+        - name: exporter-config
+          configMap:
+            name: {{ include "oracle-exporter.fullname" . }}-config
+        - name: queries
+          configMap:
+            name: {{ include "oracle-exporter.fullname" . }}-queries
+        - name: alertlog
+          emptyDir: {} 

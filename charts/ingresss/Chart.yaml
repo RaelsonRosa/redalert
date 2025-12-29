@@ -1,0 +1,4 @@
+apiVersion: v2
+name: ingress-consolidado
+version: 0.1.0
+description: Helm chart para ingress do projeto de monitoramento

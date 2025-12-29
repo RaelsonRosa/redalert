@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.configmap.name }}-rules
+  namespace: {{ .Values.namespace }}
+data:
+  oracle.rules: |
+    groups:
+      - name: oracle-alerts
+        rules:
+          - alert: OracleExporterDown
+            expr: up{job="oracle-exporter"} == 0
+            for: 30s
+            labels:
+              severity: critical
+            annotations:
+              summary: "Oracle Exporter não está respondendo"
+              description: "O Oracle Exporter está inacessível há mais de 30 segundos."
+
+      - name: rotina.rules
+        rules:
+          - alert: RotinaComErro
+            # Removi caracteres especiais do nome do alerta para evitar bugs de parse
+            expr: oracledb_rotina_status_count{status="ERRO"} > 0
+            for: 1m
+            labels:
+              severity: critical
+              team: operacoes
+            annotations:
+              # Usando o escape correto para Helm
+              summary: "Erro na rotina {{ `{{ $labels.rotina }}` }}"
+              description: "A rotina {{ `{{ $labels.rotina }}` }} falhou com valor: {{ `{{ $value }}` }}"

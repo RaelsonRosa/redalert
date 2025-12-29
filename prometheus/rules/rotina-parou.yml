@@ -1,0 +1,19 @@
+groups:
+  - name: rotina-parou
+    rules:
+      - alert: RotinaPrincipalParou
+        expr: rotina_status == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Rotina principal com status ERRO"
+          description: "A rotina PACOTE_CONTABIL.PROCESSAR está retornando status ERRO por mais de 2 minutos."
+      - alert: RotinaErrosAumentando
+        expr: increase(rotina_erros_hoje[1h]) > 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Aumento de erros na rotina"
+          description: "Mais de 10 erros na última hora."

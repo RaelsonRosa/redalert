@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "jmx-exporter.fullname" . }}
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "jmx-exporter.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "jmx-exporter.name" . }}
+    spec:
+      containers:
+        - name: jmx-exporter
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - "9110"
+            - "/config/config.yaml"
+          ports:
+            - containerPort: 9110
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          resources:
+{{ toYaml .Values.resources | indent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "jmx-exporter.fullname" . }}-config

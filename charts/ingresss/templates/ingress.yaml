@@ -1,0 +1,59 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-consolidado
+  namespace: {{ .Values.ingress.namespace }}
+spec:
+  rules:
+    - host: {{ .Values.ingress.grafana.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.ingress.grafana.serviceName }}
+                port:
+                  number: {{ .Values.ingress.grafana.servicePort }}
+    - host: {{ .Values.ingress.prometheus.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.ingress.prometheus.serviceName }}
+                port:
+                  number: {{ .Values.ingress.prometheus.servicePort }}
+    - host: {{ .Values.ingress.alertmanager.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.ingress.alertmanager.serviceName }}
+                port:
+                  number: {{ .Values.ingress.alertmanager.servicePort }}
+
+    - host: {{ .Values.ingress.exporter.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.ingress.exporter.serviceName }}
+                port:
+                  number: {{ .Values.ingress.exporter.servicePort }}
+
+    - host: {{ .Values.ingress.zabbix.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.ingress.zabbix.serviceName }}
+                port:
+                  number: {{ .Values.ingress.zabbix.servicePort }}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: prometheus
+version: 0.1.0
+appVersion: 2.49.0
+description: Prometheus configurado para coletar métricas do Oracle Exporter.
+type: application

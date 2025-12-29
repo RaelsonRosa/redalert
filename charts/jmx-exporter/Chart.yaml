@@ -1,0 +1,6 @@
+apiVersion: v2
+name: jmx-exporter
+description: Prometheus JMX Exporter standalone for JBoss
+type: application
+version: 0.1.0
+appVersion: "0.20.0"

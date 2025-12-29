@@ -1,0 +1,6 @@
+FROM eclipse-temurin:11-jre
+WORKDIR /opt/jmx-exporter
+COPY ../exporter/jmx_prometheus_httpserver .
+COPY config.yaml .
+EXPOSE 9110
+CMD ["java","-jar","jmx_prometheus_httpserver.jar","9110","config.yaml"]

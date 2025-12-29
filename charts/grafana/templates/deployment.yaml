@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name:  {{ include "grafana.fullname" . }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ include "grafana.fullname" . }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "grafana.name" . }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "grafana.name" . }}
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:10.0.4
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: GF_SECURITY_ADMIN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "grafana.fullname" . }}
+                  key: admin-user
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "grafana.fullname" . }}
+                  key: admin-password
+
+            - name: GF_SERVER_DOMAIN
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "grafana.fullname" . }}-config
+                  key: domain
+
+            - name: GF_SERVER_ROOT_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "grafana.fullname" . }}-config
+                  key: root_url
+
+          volumeMounts:
+            - name: grafana-storage
+              mountPath: /var/lib/grafana
+            
+            - name: grafana-dashboards
+              mountPath: /var/lib/grafana/dashboards/oracle
+              readOnly: true
+           
+            - name: grafana-datasource
+              mountPath: /etc/grafana/provisioning/datasources
+              readOnly: true
+           
+            - name: grafana-providers
+              mountPath: /etc/grafana/provisioning/dashboards
+              readOnly: true
+      
+      volumes:
+        - name: grafana-storage
+          emptyDir: {}
+        
+        - name: grafana-dashboards
+          configMap:
+            name:  {{ include "grafana.fullname" . }}-dashboard
+        
+        - name: grafana-datasource
+          configMap:
+            name:  {{ include "grafana.fullname" . }}-datasource
+        
+        - name: grafana-providers
+          configMap:
+            name:  {{ include "grafana.fullname" . }}-provider

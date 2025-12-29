@@ -1,0 +1,321 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Dashboard para monitoramento do Oracle Database via oracle-exporter e Prometheus.",
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "max": 100,
+          "min": 0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "oracledb_tablespace_used_percent",
+          "legendFormat": "{{tablespace}} - {{type}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Utilização de Tablespaces (%)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "alignAs": "auto"
+          },
+          "unit": "bytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byNames",
+              "options": "/(bytes|free|max_bytes)/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graph": "none",
+        "justifyMode": "auto",
+        "mode": "heatmap",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "oracledb_tablespace_bytes",
+          "legendFormat": "Bytes Usados ({{tablespace}})",
+          "refId": "A"
+        },
+        {
+          "expr": "oracledb_tablespace_free",
+          "legendFormat": "Bytes Livres ({{tablespace}})",
+          "refId": "B"
+        },
+        {
+          "expr": "oracledb_tablespace_max_bytes",
+          "legendFormat": "Bytes Máx ({{tablespace}})",
+          "refId": "C"
+        }
+      ],
+      "title": "Capacidade Total de Tablespaces (Bytes)",
+      "type": "table"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 15
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "oracledb_resource_current_utilization{resource_name=~\"sessions|processes\"}",
+          "legendFormat": "{{resource_name}} (Utilizado)",
+          "refId": "A"
+        },
+        {
+          "expr": "oracledb_resource_limit_value{resource_name=~\"sessions|processes\"}",
+          "legendFormat": "{{resource_name}} (Limite)",
+          "refId": "B"
+        }
+      ],
+      "title": "Utilização de Sessões e Processos",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "alignAs": "auto"
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 15
+      },
+      "id": 8,
+      "options": {
+        "colorMode": "value",
+        "graph": "none",
+        "justifyMode": "auto",
+        "mode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "oracledb_top_sql_elapsed",
+          "legendFormat": "{{sql_id}} - {{sql_text}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Top SQL por Tempo Gasto (Elapsed Time)",
+      "type": "table"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 23
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": [
+            "last"
+          ],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "oracledb_sessions_value{status=\"ACTIVE\"}",
+          "legendFormat": "Sessões Ativas ({{type}})",
+          "refId": "A"
+        },
+        {
+          "expr": "oracledb_sessions_value{status=\"INACTIVE\"}",
+          "legendFormat": "Sessões Inativas ({{type}})",
+          "refId": "B"
+        }
+      ],
+      "title": "Contagem de Sessões por Status",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 23
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": [
+            "last"
+          ],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(oracledb_rotina_status_count)",
+          "legendFormat": "Total de Erros de Rotina",
+          "refId": "A"
+        }
+      ],
+      "title": "Erros de Rotina",
+      "type": "stat"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 35,
+  "style": "dark",
+  "tags": [
+    "oracle",
+    "exporter"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Oracle Exporter - Monitoramento XE",
+  "uid": "oracle-xe-monitor",
+  "version": 1
+}

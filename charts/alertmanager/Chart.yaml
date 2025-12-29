@@ -1,0 +1,6 @@
+apiVersion: v2
+name: alertmanager
+version: 0.1.0
+appVersion: 10.0.0
+description: alertmanager para os alertas do Oracle Exporter.
+type: application

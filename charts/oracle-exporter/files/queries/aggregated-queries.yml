@@ -1,0 +1,22 @@
+metrics:
+    - context: rotina_status
+      request: |
+          SELECT
+              rotina,
+              status,
+              COUNT(*) AS count
+          FROM
+              ROTINA_STATUS
+          WHERE
+              rotina = 'rotina_diaria'
+              AND status = 'ERRO'
+              AND data_criacao > SYSDATE - 1/24
+          GROUP BY
+              rotina, status
+      labels:
+          - rotina
+          - status
+      metricsdesc:
+          count: "Quantidade de rotinas com erro por rotina/status na última 1hora"
+      metricstype:
+          count: gauge

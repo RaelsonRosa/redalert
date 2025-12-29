@@ -1,0 +1,75 @@
+startDelaySeconds: 0
+hostPort: jboss-stg.internal:9999
+
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+
+rules:
+  # =====================
+  # JVM – MEMÓRIA
+  # =====================
+  - pattern: "java.lang<type=Memory><>(HeapMemoryUsage.used)"
+    name: jvm_memory_used_bytes
+    type: GAUGE
+
+  - pattern: "java.lang<type=Memory><>(HeapMemoryUsage.max)"
+    name: jvm_memory_max_bytes
+    type: GAUGE
+
+  - pattern: "java.lang<type=Memory><>(NonHeapMemoryUsage.used)"
+    name: jvm_nonheap_used_bytes
+    type: GAUGE
+
+  # =====================
+  # JVM – THREADS
+  # =====================
+  - pattern: "java.lang<type=Threading><>ThreadCount"
+    name: jvm_threads_live
+    type: GAUGE
+
+  - pattern: "java.lang<type=Threading><>DaemonThreadCount"
+    name: jvm_threads_daemon
+    type: GAUGE
+
+  # =====================
+  # JVM – GC
+  # =====================
+  - pattern: "java.lang<type=GarbageCollector,name=(.+)><>CollectionCount"
+    name: jvm_gc_collection_count
+    labels:
+      gc: "$1"
+    type: COUNTER
+
+  - pattern: "java.lang<type=GarbageCollector,name=(.+)><>CollectionTime"
+    name: jvm_gc_collection_time_ms
+    labels:
+      gc: "$1"
+    type: COUNTER
+
+  # =====================
+  # JVM – UPTIME
+  # =====================
+  - pattern: "java.lang<type=Runtime><>Uptime"
+    name: jvm_uptime_ms
+    type: GAUGE
+
+  # =====================
+  # JBOSS – DATASOURCE
+  # =====================
+  - pattern: "jboss.jca<name=(.+),service=ManagedConnectionPool><>ActiveCount"
+    name: jboss_datasource_active_connections
+    labels:
+      datasource: "$1"
+    type: GAUGE
+
+  - pattern: "jboss.jca<name=(.+),service=ManagedConnectionPool><>MaxSize"
+    name: jboss_datasource_max_connections
+    labels:
+      datasource: "$1"
+    type: GAUGE
+
+  - pattern: "jboss.jca<name=(.+),service=ManagedConnectionPool><>InUseCount"
+    name: jboss_datasource_in_use_connections
+    labels:
+      datasource: "$1"
+    type: GAUGE

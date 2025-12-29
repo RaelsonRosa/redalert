@@ -1,0 +1,27 @@
+apiVersion: source.toolkit.fluxcd.io/v1beta1
+kind: GitRepository
+metadata:
+  name: {{ .Values.namespace }}-repo
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://gitlab.com/your-org/your-repo
+---
+apiVersion: helm.toolkit.fluxcd.io/v2beta1
+kind: HelmRelease
+metadata:
+  name: oracle-exporter
+  namespace: {{ include "oracle-exporter.fullname" . }}
+spec:
+  chart:
+    spec:
+      chart: oracle-exporter
+      sourceRef:
+        kind: GitRepository
+        name: {{ .Values.namespace }}-repo
+  interval: 1m
+  values:
+    oracle:
+      host: my-oracle-db.local
+      user: monitor
+      password: monitor123

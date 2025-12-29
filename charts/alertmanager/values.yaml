@@ -1,0 +1,4 @@
+namespace: alertmanager
+
+service:
+  port: 9093

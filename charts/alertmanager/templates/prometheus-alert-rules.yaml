@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-alert-rules
+  namespace:  {{ .Values.namespace }}
+data:
+  oracle.rules.yaml: |
+    groups:
+      - name: oracle_exporter_alerts
+        rules:
+          - alert: OracleExporterDown
+            expr: up{job="oracle-exporter"} == 0
+            for: 30s
+            labels:
+              severity: critical
+            annotations:
+              summary: "Oracle Exporter está offline"
+              description: "O job oracle-exporter não está respondendo"

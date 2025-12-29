@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zabbix-server
+  namespace: {{ .Values.namespace }}
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: zabbix-server
+  template:
+    metadata:
+      labels:
+        app: zabbix-server
+    spec:
+      initContainers:
+      - name: wait-for-postgres
+        image: busybox:1.28
+        command: ['sh', '-c', 'until nc -vz postgres 5432; do echo aguardando postgres...; sleep 2; done;']
+      containers:
+      - name: zabbix-server
+        image: zabbix/zabbix-server-pgsql:alpine-6.0.25
+        env:
+          - name: DB_SERVER_HOST
+            value: postgres.zabbix.svc.cluster.local
+          - name: POSTGRES_USER
+            value: {{ .Values.postgres.user }}
+          - name: POSTGRES_PASSWORD
+            value: {{ .Values.postgres.password }}
+          - name: POSTGRES_DB
+            value: {{ .Values.postgres.database }}
+          - name: ZBX_JAVAGATEWAY_ENABLE
+            value: "true"
+        ports:
+        - containerPort: 10051
+      - name: zabbix-agent
+        image: zabbix/zabbix-agent:alpine-6.0.25
+        env:
+        - name: ZBX_HOSTNAME
+          value: zabbix.local
+        - name: ZBX_SERVER_HOST
+          value: "zabbix-server.zabbix.svc.cluster.local:10051"
+        ports:
+        - containerPort: 10050

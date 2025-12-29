@@ -1,0 +1,32 @@
+namespace: exporter
+env: "homolog"
+
+replicaCount: 1
+
+image:
+  repository: container-registry.oracle.com/database/observability-exporter
+  tag: 2.2.0
+  pullPolicy: IfNotPresent
+
+oracle:
+  service: "XE"
+  user: "monitor"
+  password: "monitor123"
+  config: "/etc/exporter/exporter-config.yaml"
+  ip: "172.17.0.1"
+  host: "oracle-db-external.exporter.svc.cluster.local"
+  port: 1521
+  walletSecretName: ""
+  connectString: "(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=oracle-db-external.exporter.svc.cluster.local)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=XE)))"
+
+service:
+  targetPort: 9161
+  port: 9161
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+rbac:
+  create: false

@@ -1,0 +1,50 @@
+env: "hml"
+
+ingress:
+  namespace: ingress-system
+
+  servicesWithDns:
+    - db-proxy
+
+  grafana:
+    host: grafana.local
+    serviceName: grafana-proxy
+    servicePort: 3000
+    targetNamespace: grafana
+    targetService: grafana-monitoring
+
+  exporter:
+    host: oracle-exporter.local
+    serviceName: oracle-exporter-monitoring
+    servicePort: 9161
+    targetNamespace: exporter
+    targetService: oracle-exporter-monitoring
+
+  prometheus:
+    host: prometheus.local
+    serviceName: prometheus-proxy
+    servicePort: 9090
+    targetNamespace: prometheus
+    targetService: prometheus
+
+  alertmanager:
+    host: alertmanager.local
+    serviceName: alertmanager-proxy
+    servicePort: 9093
+    targetNamespace: alertmanager
+    targetService: alertmanager
+
+  zabbix:
+    host: zabbix.local
+    serviceName: zabbix-proxy
+    servicePort: 8080
+    targetNamespace: zabbix
+    targetService: zabbix-web
+
+  dboracle:
+    dns: "host.docker.internal"
+    host: db.proxy
+    serviceName: db-proxy
+    servicePort: 1521
+    targetNamespace: oracle
+    targetService: db-external

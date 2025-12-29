@@ -1,0 +1,14 @@
+custom_queries:
+  tablespace_free_percent:
+    query: |
+      SELECT (SUM(bytes_free)/SUM(bytes_total))*100 AS free_pct
+      FROM (
+        SELECT tablespace_name,
+               NVL(sum(bytes),0) as bytes_total,
+               0 as bytes_free
+        FROM dba_data_files
+        GROUP BY tablespace_name
+      )
+    metrics:
+      - free_pct:
+          usage: "GAUGE"

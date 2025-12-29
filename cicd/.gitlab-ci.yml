@@ -1,0 +1,50 @@
+stages:
+  - validate
+  - package
+  - release
+  - deploy
+
+validate_yaml:
+  image: cytopia/yamllint
+  stage: validate
+  script:
+    - yamllint .
+
+lint_helm:
+  image: alpine/helm:3.12.0
+  stage: validate
+  script:
+    - helm lint charts/oracle-exporter
+
+package_chart:
+  image: alpine/helm:3.12.0
+  stage: package
+  script:
+    - helm package charts/oracle-exporter -d dist
+  artifacts:
+    paths:
+      - dist/
+
+create_gitops_release:
+  image: alpine/git
+  stage: release
+  script:
+    - git config --global user.email "gitlab@local"
+    - git config --global user.name "GitLab CI"
+    - git clone "$CI_REPOSITORY_URL" repo
+    - cd repo || exit 1
+    - mkdir -p gitops/charts
+    - cp -r ../dist/* gitops/charts/ || true
+    - git add gitops/charts
+    - git commit -m "Release chart from CI" || true
+    - git push origin HEAD:gitops || true
+  only:
+    - main
+
+deploy_kind:
+  image: dtzar/helm-kubectl
+  stage: deploy
+  script:
+    - ./kind/deploy.sh
+  only:
+    - main

@@ -1,0 +1,22 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Erros de Rotina",
+      "id": 1,
+      "targets": [
+        {
+          "expr": "oracledb_rotina_status_count",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 16,
+  "title": "Oracle - Overview",
+  "uid": "oracle-overview"
+}
