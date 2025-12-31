@@ -1,0 +1,115 @@
+{
+  "title": "Oracle 19c Health & FinOps - USE/RED",
+  "uid": "oracle_19c_custom_v3",
+  "tags": ["oracle", "devops", "finops"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "panels": [
+    {
+      "title": "Row: RED Metrics & Rotinas (Business Health)",
+      "type": "row",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "datasource": "Prometheus"
+    },
+    {
+      "title": "Erros na Rotina Diária (Última 1h)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 1 },
+      "datasource": "Prometheus",
+      "targets": [
+        { 
+          "expr": "oracledb_rotina_status_count{rotina='rotina_diaria', status='ERRO'}", 
+          "legendFormat": "Falhas: {{rotina}}",
+          "datasource": "Prometheus" 
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+        }
+      }
+    },
+    {
+      "title": "Sessões Ativas (AAS)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 1 },
+      "datasource": "Prometheus",
+      "targets": [
+        { 
+          "expr": "oracledb_sessions_active", 
+          "legendFormat": "Ativas",
+          "datasource": "Prometheus" 
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "area", "fillOpacity": 20 } }
+      }
+    },
+    {
+      "title": "Wait Events por Classe",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 1 },
+      "datasource": "Prometheus",
+      "targets": [
+        { 
+          "expr": "rate(oracledb_wait_events_wait_time[5m])", 
+          "legendFormat": "{{wait_class}}",
+          "datasource": "Prometheus" 
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms" } }
+    },
+    {
+      "title": "Row: USE Metrics (Saturation)",
+      "type": "row",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 },
+      "datasource": "Prometheus"
+    },
+    {
+      "title": "Ocupação de Tablespace (%)",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 10 },
+      "datasource": "Prometheus",
+      "targets": [
+        { 
+          "expr": "oracledb_tablespace_usage_usage_pct", 
+          "legendFormat": "{{tablespace_name}}",
+          "datasource": "Prometheus"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 100, "unit": "percent",
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 85 }, { "color": "red", "value": 95 }] }
+        }
+      }
+    },
+    {
+      "title": "Row: FinOps (Storage Efficiency)",
+      "type": "row",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 },
+      "datasource": "Prometheus"
+    },
+    {
+      "title": "Storage: Alocado vs Uso Real",
+      "type": "barchart",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 19 },
+      "datasource": "Prometheus",
+      "targets": [
+        { 
+          "expr": "oracledb_finops_storage_allocated_bytes", 
+          "legendFormat": "Total Alocado (Custo)",
+          "datasource": "Prometheus"
+        },
+        { 
+          "expr": "oracledb_finops_storage_allocated_bytes * (oracledb_tablespace_usage_usage_pct / 100)", 
+          "legendFormat": "Dados Reais",
+          "datasource": "Prometheus"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "decbytes" } }
+    }
+  ],
+  "refresh": "1m"
+}

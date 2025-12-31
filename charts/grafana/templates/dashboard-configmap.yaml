@@ -15,6 +15,9 @@ data:
 {{- with .Files.Get "files/dashboards/oracle-analytics.json" }}
 {{ . | indent 10 }}
 {{- end }}
+{{- with .Files.Get "files/dashboards/oracle-use-red.json" }}
+{{ . | indent 10 }}
+{{- end }}
   # oracle-performance.json: |
   #   {{ .Files.Get "dashboards/oracle-performance.json" | indent 4 }}
   # oracle-sessions.json: |

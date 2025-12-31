@@ -13,9 +13,42 @@ data:
             for: 30s
             labels:
               severity: critical
+              team: operacoes
+              rotina: oracle_monitor
             annotations:
               summary: "Oracle Exporter não está respondendo"
               description: "O Oracle Exporter está inacessível há mais de 30 segundos."
+
+      - name: OraclePerformance
+        rules:
+          # RED: Alerta de Erros Críticos (Sintoma para o Negócio)
+          - alert: OracleCriticalErrors
+            expr: increase(oracle_sessions_total{status="ERROR"}[5m]) > 0
+            for: 0m
+            labels:
+              severity: critical
+              team: dba
+              rotina: oracle_monitor
+            annotations:
+              summary: "Erros ORA- detectados no banco {{ `{{ $labels.instance }}` }}"
+
+          # USE: Saturação de Conexões (Causa Raiz)
+          - alert: OracleHighSessionUsage
+            expr: (oracle_sessions_active / oracle_sessions_total) * 100 > 85
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Alta utilização de sessões ({{ `{{ $value | printf \"%.2f\" }}` }}%)"
+
+          # FINOPS: Rightsizing de Tablespace
+          - alert: OracleTablespaceNearlyFull
+            expr: oracle_tablespace_usage_usage_pct > 90
+            for: 10m
+            labels:
+              severity: critical
+              team: dba
+              rotina: oracle_monitor
 
       - name: rotina.rules
         rules:

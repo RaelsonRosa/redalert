@@ -1,22 +1,69 @@
 metrics:
-    - context: rotina_status
-      request: |
-          SELECT
-              rotina,
-              status,
-              COUNT(*) AS count
-          FROM
-              ROTINA_STATUS
-          WHERE
-              rotina = 'rotina_diaria'
-              AND status = 'ERRO'
-              AND data_criacao > SYSDATE - 1/24
-          GROUP BY
-              rotina, status
-      labels:
-          - rotina
-          - status
-      metricsdesc:
-          count: "Quantidade de rotinas com erro por rotina/status na última 1hora"
-      metricstype:
-          count: gauge
+  - context: sessions
+    metricsdesc:
+      active: "Sessões ativas no banco"
+      total: "Total de sessões abertas"
+    request: |
+      SELECT
+        count(decode(status,'ACTIVE',1)) as active,
+        count(*) as total
+      FROM v$session
+      WHERE type = 'USER'
+
+  - context: tablespace_usage
+    labels:
+      - tablespace_name
+    metricsdesc:
+      usage_pct: "Percentual de ocupação do tablespace"
+    request: |
+      SELECT
+        tablespace_name,
+        round(used_percent, 2) as usage_pct
+      FROM dba_tablespace_usage_metrics
+
+  - context: wait_events
+    labels:
+      - wait_class
+    metricsdesc:
+      wait_time: "Tempo total gasto em classes de espera"
+    request: |
+      SELECT
+        wait_class,
+        sum(time_waited) as wait_time
+      FROM v$system_wait_class
+      WHERE wait_class <> 'Idle'
+      GROUP BY wait_class
+
+  - context: finops_storage
+    labels:
+      - tablespace_name
+    metricsdesc:
+      allocated_bytes: "Bytes alocados atualmente para FinOps rightsizing"
+    request: |
+      SELECT
+        tablespace_name,
+        sum(bytes) as allocated_bytes
+      FROM dba_data_files
+      GROUP BY tablespace_name
+
+  - context: rotina_status
+    labels:
+      - rotina
+      - status
+    metricsdesc:
+      count: "Quantidade de rotinas com erro por rotina/status na última 1hora"
+    metricstype:
+      count: gauge
+    request: |
+      SELECT
+          rotina,
+          status,
+          COUNT(*) AS count
+      FROM
+          ROTINA_STATUS
+      WHERE
+          rotina = 'rotina_diaria'
+          AND status = 'ERRO'
+          AND data_criacao > SYSDATE - 1/24
+      GROUP BY
+          rotina, status

@@ -2,18 +2,25 @@ global:
   resolve_timeout: 5m
 
 route:
-  group_by: ["alertname", "rotina"]
+  group_by: ["alertname", "rotina", "instance"] # Adicionado instance para não agrupar bancos diferentes
   group_wait: 10s
   group_interval: 30s
   repeat_interval: 1h
   receiver: "telegram"
 
   routes:
+    # Rota para Alertas Críticos (Abre chamado no GLPI + Telegram)
     - match:
         severity: critical
       receiver: "glpi-e-telegram"
       continue: false
 
+    # Rota específica para alertas de DBA que não sejam críticos (apenas Telegram)
+    - match:
+        team: dba
+      receiver: "telegram"
+
+    # Rota padrão para Warnings
     - match:
         severity: warning
       receiver: "telegram"

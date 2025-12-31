@@ -9,15 +9,15 @@ image:
   pullPolicy: IfNotPresent
 
 oracle:
-  service: "XE"
-  user: "monitor"
-  password: "monitor123"
+  service: "INTELFIS.znhmlsemfaz.vcnhmlsemfaz.oraclevcn.com"
+  user: "raelson_rosa"
+  password: "simu234"
   config: "/etc/exporter/exporter-config.yaml"
-  ip: "172.17.0.1"
+  ip: "172.16.67.100"
   host: "oracle-db-external.exporter.svc.cluster.local"
   port: 1521
   walletSecretName: ""
-  connectString: "(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=oracle-db-external.exporter.svc.cluster.local)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=XE)))"
+  connectString: "(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=oracle-db-external.exporter.svc.cluster.local)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=INTELFIS.znhmlsemfaz.vcnhmlsemfaz.oraclevcn.com)))"
 
 service:
   targetPort: 9161
