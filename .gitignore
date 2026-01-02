@@ -1,0 +1,4 @@
+iac/oci-free-tier/secret.tfvars
+iac/local/.terraform
+iac/local/.terraform.lock.hcl
+iac/local/terraform.tfstate
