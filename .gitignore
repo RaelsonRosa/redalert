@@ -2,3 +2,5 @@ iac/oci-free-tier/secret.tfvars
 iac/local/.terraform
 iac/local/.terraform.lock.hcl
 iac/local/terraform.tfstate
+iac/local/.terraform.tfstate.lock.info
+iac/local/terraform.tfstate.backup

@@ -1,5 +1,8 @@
+name: &name oracle-exporter
+port: &port 9161
+
 namespace: exporter
-env: "homolog"
+env: "hml"
 
 replicaCount: 1
 
@@ -7,6 +10,14 @@ image:
   repository: container-registry.oracle.com/database/observability-exporter
   tag: 2.2.0
   pullPolicy: IfNotPresent
+
+ingress:
+  host: redalert.local
+  paths:
+    - path: /oracle-exporter(/|$)(.*)
+      serviceName: *name
+      port: *port
+      pathType: ImplementationSpecific
 
 oracle:
   service: "INTELFIS.znhmlsemfaz.vcnhmlsemfaz.oraclevcn.com"
@@ -20,8 +31,9 @@ oracle:
   connectString: "(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=oracle-db-external.exporter.svc.cluster.local)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=INTELFIS.znhmlsemfaz.vcnhmlsemfaz.oraclevcn.com)))"
 
 service:
-  targetPort: 9161
-  port: 9161
+  name: *name
+  targetPort: *port
+  port: *port
 
 resources:
   limits:

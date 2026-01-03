@@ -1,7 +1,18 @@
-namespace: alertmanager
+name: &name alertmanager
+port: &port 9093
+
+namespace: *name
+
+ingress:
+  host: redalert.local
+  paths:
+    - path: /alertmanager
+      serviceName: *name
+      port: *port
 
 service:
-  port: 9093
+  name: *name
+  port: *port
 
 receivers:
   telegram_configs:

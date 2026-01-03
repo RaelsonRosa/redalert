@@ -45,6 +45,12 @@ spec:
                   name: {{ include "grafana.fullname" . }}-config
                   key: root_url
 
+            - name: GF_SERVER_SERVE_FROM_SUB_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "grafana.fullname" . }}-config
+                  key: server_from_sub_path
+
           volumeMounts:
             - name: grafana-storage
               mountPath: /var/lib/grafana

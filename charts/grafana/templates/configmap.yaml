@@ -7,3 +7,4 @@ metadata:
 data:
   domain: "{{ .Values.grafana.domain }}"
   root_url: "{{ .Values.grafana.rootUrl }}"
+  server_from_sub_path: "{{ .Values.grafana.serverFromSubPath }}"

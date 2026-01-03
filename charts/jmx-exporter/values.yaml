@@ -1,4 +1,8 @@
-namespace: jmx-exporter
+name: &name jmx-exporter
+port: &port 9110
+
+namespace: *name
+
 replicaCount: 1
 
 image:
@@ -6,9 +10,17 @@ image:
   tag: latest
   pullPolicy: IfNotPresent
 
+ingress:
+  host: redalert.local
+  paths:
+    - path: /jmx-exporter
+      serviceName: *name
+      port: *port
+
 service:
+  name: jmx-exporter
   type: ClusterIP
-  port: 9110
+  port: *port
 
 resources:
   limits:

@@ -1,4 +1,7 @@
-namespace: zabbix
+name: &name zabbix
+serverPort: &serverPort 9110
+
+namespace: *name
 zabbix:
   server:
     image: zabbix/zabbix-server-pgsql:6.0-latest
@@ -14,6 +17,13 @@ postgres:
   user: zabbix
   password: zabbixpass
 
+ingress:
+  host: redalert.local
+  paths:
+    - path: /zabbix
+      serviceName: *name
+      port: *serverPort
+
 service:
   server:
     port: 10051
@@ -25,10 +35,6 @@ service:
     port: 5432
 
   type: NodePort
-
-ingress:
-  enabled: true
-  host: zabbix.local
 
 jmx:
   hostPort: "jmx-exporter-monitoring.jmx-exporter.svc.cluster.local:9110"

@@ -1,8 +1,18 @@
-namespace: grafana
+name: &name grafana
+port: &port 3000
+
+namespace: *name
 
 replicaCount: 1
 
 dashboardsEnabled: true
+
+ingress:
+  host: redalert.local
+  paths:
+    - path: /grafana
+      serviceName: *name
+      port: *port
 
 configmap:
   name: grafana-config
@@ -23,13 +33,15 @@ grafana:
   secrets:
     adminSecretName: grafana-admin
 
-  domain: "grafana.local"
-  rootUrl: "http://grafana.local"
+  domain: "redalert.local"
+  rootUrl: "http://redalert.local/grafana/"
+  serverFromSubPath: "true"
 
   service:
+    name: grafana
     type: ClusterIP
     nodePort: 30030
-    port: 3000
+    port: *port
 
   persistence:
     enabled: false
